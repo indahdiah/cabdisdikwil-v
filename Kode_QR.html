@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <title>QR Akses Buku Tamu Wilayah V</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    body {font-family: sans-serif; text-align:center; margin-top:100px; background:#f9fafb;}
+    #qrcode {margin:auto; width:200px; height:200px; background:white; padding:20px; border-radius:16px; box-shadow:0 4px 12px rgba(0,0,0,0.1);}
+  </style>
+</head>
+<body>
+  <h2>Scan QR untuk membuka Buku Tamu Wilayah V</h2>
+  <div id="qrcode"></div>
+
+  <script>
+    const targetURL = "Website_Bukutamu_Cabdisdik.html"; // ubah ke alamat online kalau sudah dihosting
+    new QRCode(document.getElementById("qrcode"), {
+      text: targetURL,
+      width: 200,
+      height: 200
+    });
+  </script>
+</body>
+</html>

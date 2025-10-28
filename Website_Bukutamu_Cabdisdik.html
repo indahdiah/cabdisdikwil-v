@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Buku Tamu - Kantor Cabang Dinas Pendidikan Wilayah V</title>
+  <style>
+    :root{--bg:#f6f7fb;--card:#ffffff;--muted:#6b7280;--accent:#0f172a;--primary:#0ea5a4}
+    *{box-sizing:border-box}
+    body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial; margin:0; background:linear-gradient(180deg,var(--bg),#eef2f7); color:var(--accent)}
+    .container{max-width:1100px;margin:32px auto;padding:20px}
+    header{display:flex;align-items:center;gap:16px}
+    .brand{display:flex;flex-direction:column}
+    h1{margin:0;font-size:1.25rem}
+    p.lead{margin:0;color:var(--muted);font-size:0.95rem}
+
+    .grid{display:grid;grid-template-columns:1fr 420px;gap:18px;margin-top:18px}
+    .card{background:var(--card);border-radius:12px;padding:16px;box-shadow:0 6px 18px rgba(16,24,40,0.06)}
+    form label{display:block;font-size:0.9rem;margin-bottom:6px;color:var(--muted)}
+    input,textarea,select{width:100%;padding:10px;border-radius:8px;border:1px solid #e6e9ef;background:#fbfdff;font-size:0.95rem}
+    textarea{min-height:100px;resize:vertical}
+    .row{display:flex;gap:12px}
+    .row .col{flex:1}
+    .btn{display:inline-block;padding:10px 12px;border-radius:10px;border:0;background:var(--primary);color:white;cursor:pointer}
+    .btn.ghost{background:transparent;color:var(--primary);border:1px solid rgba(14,165,164,0.12)}
+    .small{font-size:0.85rem;padding:8px 10px;border-radius:8px}
+
+    table{width:100%;border-collapse:collapse;margin-top:12px}
+    thead th{background:#f8fafc;padding:10px;text-align:left;font-weight:600;font-size:0.85rem;color:var(--muted);border-bottom:1px solid #eef2f6}
+    tbody td{padding:10px;border-bottom:1px solid #f1f5f9;font-size:0.95rem}
+    tbody tr:hover{background:#fbfdff}
+
+    .meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    .chip{background:#f1f5f9;padding:6px 8px;border-radius:999px;font-size:0.85rem;color:var(--muted)}
+
+    .controls{display:flex;gap:8px;align-items:center}
+    .search{flex:1}
+    .muted{color:var(--muted)}
+
+    footer{margin-top:18px;text-align:center;color:var(--muted);font-size:0.85rem}
+
+    @media (max-width:920px){.grid{grid-template-columns:1fr;}.container{padding:12px}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div style="width:52px;height:52px;border-radius:10px;background:linear-gradient(135deg,#06b6d4,#7dd3fc);display:flex;align-items:center;justify-content:center;color:white;font-weight:700">V</div>
+      <div class="brand">
+        <h1>Buku Tamu — Kantor Cabang Dinas Pendidikan Wilayah V</h1>
+        <p class="lead">Sistem pencatatan kunjungan tamu kantor cabang. Mudah, cepat, dan bisa diekspor.</p>
+      </div>
+    </header>
+
+    <div class="grid">
+      <div>
+        <div class="card" id="entryCard">
+          <h3>Isi Buku Tamu</h3>
+          <form id="guestForm">
+            <div class="row">
+              <div class="col">
+                <label>Nama lengkap <span class="muted">*</span></label>
+                <input type="text" id="name" required />
+              </div>
+              <div class="col">
+                <label>Instansi / Sekolah</label>
+                <input type="text" id="institution" />
+              </div>
+            </div>
+
+            <div class="row" style="margin-top:8px">
+              <div class="col">
+                <label>Keperluan <span class="muted">*</span></label>
+                <input id="purpose" required />
+              </div>
+              <div class="col">
+                <label>Kontak (HP / Email)</label>
+                <input id="contact" />
+              </div>
+            </div>
+
+            <div style="margin-top:8px">
+              <label>Keterangan</label>
+              <textarea id="notes" placeholder="Opsional"></textarea>
+            </div>
+
+            <div style="margin-top:12px;display:flex;gap:8px;align-items:center">
+              <button class="btn" type="submit">Simpan</button>
+              <button class="btn ghost" type="button" id="clearForm">Bersihkan</button>
+              <div class="meta" style="margin-left:auto">
+                <div class="chip" id="countChip">Entri: 0</div>
+                <div class="chip">Mode: Publik</div>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+            <h3>Daftar Tamu</h3>
+            <div class="controls">
+              <input class="small search" id="search" placeholder="Cari nama, instansi, keperluan" />
+              <button class="small" id="dateFilterBtn">Filter tanggal</button>
+              <button class="small" id="adminBtn">Login Admin</button>
+            </div>
+          </div>
+
+          <div id="filters" style="margin-top:10px;display:none;gap:8px;align-items:center">
+            <input type="date" id="fromDate" class="small" />
+            <input type="date" id="toDate" class="small" />
+            <button class="small" id="applyDate">Terapkan</button>
+            <button class="small" id="clearDate">Hapus</button>
+          </div>
+
+          <div id="tableWrap" style="overflow:auto;margin-top:10px">
+            <table id="guestTable">
+              <thead>
+                <tr>
+                  <th>Waktu</th>
+                  <th>Nama</th>
+                  <th>Instansi</th>
+                  <th>Keperluan</th>
+                  <th>Kontak</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+
+          <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">
+            <button class="btn ghost" id="exportCsv">Ekspor CSV</button>
+            <button class="btn ghost" id="importJson">Impor JSON</button>
+            <input type="file" id="fileInput" accept="application/json" style="display:none" />
+          </div>
+        </div>
+
+      </div>
+
+      <aside>
+        <div class="card">
+          <h3>Informasi</h3>
+          <p class="muted">Gunakan formulir di sebelah kiri untuk mencatat tamu. Data tersimpan di perangkat (localStorage). Untuk keamanan lebih baik, pasang di server kantor dan gunakan backend untuk penyimpanan.</p>
+
+          <div style="margin-top:12px">
+            <strong>Fitur</strong>
+            <ul class="muted">
+              <li>Pencatatan cepat</li>
+              <li>Pencarian & filter</li>
+              <li>Ekspor CSV / Impor JSON</li>
+              <li>Mode Admin: hapus & ekspor penuh</li>
+            </ul>
+          </div>
+
+          <div style="margin-top:12px">
+            <strong>Petunjuk singkat</strong>
+            <ol class="muted">
+              <li>Isi form lalu klik Simpan</li>
+              <li>Gunakan tombol Login Admin untuk mengaktifkan fitur pengelolaan</li>
+              <li>Gunakan Ekspor CSV untuk arsip</li>
+            </ol>
+          </div>
+
+          <div style="margin-top:12px" class="muted">Versi awal • Buat tanggal: <!-- auto --> <span id="buildDate"></span></div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h3>Admin</h3>
+          <p class="muted">Masuk sebagai admin untuk menandai atau menghapus entri.</p>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button class="btn" id="adminLogin">Login</button>
+            <button class="btn ghost" id="adminLogout" style="display:none">Logout</button>
+          </div>
+          <div id="adminStatus" style="margin-top:10px;color:var(--muted)"></div>
+        </div>
+      </aside>
+    </div>
+
+    <footer>
+      &copy; Kantor Cabang Dinas Pendidikan Wilayah V — Sistem Buku Tamu Sederhana
+    </footer>
+  </div>
+
+<script>
+(function(){
+  const LS_KEY = 'buku_tamu_wil_v_entries_v1';
+  const ADMIN_PASS = 'cabdiswilv';
+
+  const guestForm = document.getElementById('guestForm');
+  const tbody = document.querySelector('#guestTable tbody');
+  const countChip = document.getElementById('countChip');
+  const searchInput = document.getElementById('search');
+  const fromDate = document.getElementById('fromDate');
+  const toDate = document.getElementById('toDate');
+  const filters = document.getElementById('filters');
+  const dateFilterBtn = document.getElementById('dateFilterBtn');
+  const applyDate = document.getElementById('applyDate');
+  const clearDate = document.getElementById('clearDate');
+  const exportCsvBtn = document.getElementById('exportCsv');
+  const importJsonBtn = document.getElementById('importJson');
+  const fileInput = document.getElementById('fileInput');
+  const adminBtn = document.getElementById('adminBtn');
+  const adminLogin = document.getElementById('adminLogin');
+  const adminLogout = document.getElementById('adminLogout');
+  const adminStatus = document.getElementById('adminStatus');
+  const buildDate = document.getElementById('buildDate');
+
+  buildDate.textContent = new Date().toLocaleDateString('id-ID');
+
+  let entries = loadEntries();
+  let isAdmin = false;
+
+  function saveEntries(){
+    localStorage.setItem(LS_KEY, JSON.stringify(entries));
+    render();
+  }
+  function loadEntries(){
+    try{const raw = localStorage.getItem(LS_KEY); return raw? JSON.parse(raw): []}catch(e){return []}
+  }
+
+  function render(list){
+    const data = list || entries;
+    tbody.innerHTML = '';
+    data.slice().reverse().forEach((e, idx)=>{
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${new Date(e.timestamp).toLocaleString('id-ID')}</td>
+        <td>${escapeHtml(e.name)}</td>
+        <td>${escapeHtml(e.institution||'')}</td>
+        <td>${escapeHtml(e.purpose)}</td>
+        <td>${escapeHtml(e.contact||'')}</td>
+      `;
+      if(isAdmin){
+        tr.style.cursor = 'pointer';
+        tr.addEventListener('click', ()=>{
+          if(confirm('Hapus entri ini?')){
+            // remove the original by timestamp index
+            entries = entries.filter(x => x.timestamp !== e.timestamp);
+            saveEntries();
+          }
+        });
+      }
+      tbody.appendChild(tr);
+    });
+    countChip.textContent = 'Entri: ' + entries.length;
+  }
+
+  function escapeHtml(s){return (s||'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')}
+
+  guestForm.addEventListener('submit', (ev)=>{
+    ev.preventDefault();
+    const name = document.getElementById('name').value.trim();
+    const institution = document.getElementById('institution').value.trim();
+    const purpose = document.getElementById('purpose').value.trim();
+    const contact = document.getElementById('contact').value.trim();
+    const notes = document.getElementById('notes').value.trim();
+    if(!name || !purpose){alert('Nama dan keperluan wajib diisi');return}
+
+    const entry = {name,institution,purpose,contact,notes,timestamp: Date.now()};
+    entries.push(entry);
+    saveEntries();
+    guestForm.reset();
+    alert('Terima kasih. Entri tersimpan.');
+  });
+
+  document.getElementById('clearForm').addEventListener('click', ()=>guestForm.reset());
+
+  searchInput.addEventListener('input', ()=>{
+    const q = searchInput.value.trim().toLowerCase();
+    if(!q){render();return}
+    const filtered = entries.filter(e => {
+      return [e.name,e.institution,e.purpose,e.contact,e.notes].join(' ').toLowerCase().includes(q);
+    });
+    render(filtered);
+  });
+
+  dateFilterBtn.addEventListener('click', ()=>{
+    filters.style.display = filters.style.display === 'flex' ? 'none' : 'flex';
+  });
+  applyDate.addEventListener('click', ()=>{
+    const f = fromDate.value? new Date(fromDate.value).setHours(0,0,0,0): null;
+    const t = toDate.value? new Date(toDate.value).setHours(23,59,59,999): null;
+    const filtered = entries.filter(e=>{
+      if(f && e.timestamp < f) return false;
+      if(t && e.timestamp > t) return false;
+      return true;
+    });
+    render(filtered);
+  });
+  clearDate.addEventListener('click', ()=>{fromDate.value='';toDate.value='';render();});
+
+  exportCsvBtn.addEventListener('click', ()=>{
+    const csv = toCSV(entries);
+    downloadText(csv, 'buku_tamu_wil_v.csv', 'text/csv');
+  });
+
+  function toCSV(arr){
+    const header = ['timestamp','datetime','name','institution','purpose','contact','notes'];
+    const lines = [header.join(',')];
+    for(const e of arr){
+      const dt = new Date(e.timestamp).toLocaleString('id-ID');
+      const row = [e.timestamp, escapeCell(dt), escapeCell(e.name), escapeCell(e.institution||''), escapeCell(e.purpose), escapeCell(e.contact||''), escapeCell(e.notes||'')];
+      lines.push(row.join(','));
+    }
+    return lines.join('\n');
+  }
+  function escapeCell(s){
+    if(s===null||s===undefined) return '';
+    const out = String(s).replaceAll('"','""');
+    if(out.includes(',') || out.includes('\n')) return '"'+out+'"';
+    return out;
+  }
+  function downloadText(text, filename, mime){
+    const blob = new Blob([text], {type: mime||'text/plain'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+  }
+
+  importJsonBtn.addEventListener('click', ()=>fileInput.click());
+  fileInput.addEventListener('change', (ev)=>{
+    const f = ev.target.files[0]; if(!f) return;
+    const reader = new FileReader();
+    reader.onload = function(){
+      try{
+        const data = JSON.parse(reader.result);
+        if(!Array.isArray(data)){alert('Format JSON tidak valid (harus array).'); return}
+        // basic validation
+        for(const it of data){ if(!it.name||!it.purpose||!it.timestamp) {alert('Ada entri yang tidak lengkap.'); return} }
+        entries = entries.concat(data);
+        saveEntries();
+        alert('Impor selesai.');
+      }catch(e){alert('Gagal membaca file JSON: '+e.message)}
+    };
+    reader.readAsText(f);
+  });
+
+  adminLogin.addEventListener('click', ()=>{
+    const pass = prompt('Masukkan password admin:');
+    if(pass===null) return;
+    if(pass === ADMIN_PASS){
+      isAdmin = true; adminLogout.style.display = 'inline-block'; adminLogin.style.display='none'; adminStatus.textContent = 'Terhubung sebagai admin';
+      render();
+    } else { alert('Password salah'); }
+  });
+  adminLogout.addEventListener('click', ()=>{
+    isAdmin = false; adminLogout.style.display='none'; adminLogin.style.display='inline-block'; adminStatus.textContent = '';
+    render();
+  });
+
+  adminBtn.addEventListener('click', ()=>{
+    if(isAdmin) return alert('Anda sudah dalam mode admin');
+    const p = prompt('Masukkan password admin:'); if(p===null) return; if(p===ADMIN_PASS){isAdmin=true; adminLogout.style.display='inline-block'; adminLogin.style.display='none'; adminStatus.textContent='Terhubung sebagai admin'; render();}else alert('Password salah');
+  });
+
+  // initial render
+  render();
+
+  // helper: show entries on load
+  window.renderEntries = render;
+
+})();
+</script>
+</body>
+</html>
